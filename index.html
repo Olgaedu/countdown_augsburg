@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sprachentag 2025 – Countdown</title>
+  <style>
+    :root {
+      --bg: linear-gradient(135deg, #fce38a, #f38181, #95e1d3, #a8edea);
+      --card: #ffffffcc;
+      --text: #1a1a1a;
+      --muted: #444;
+      --accent1: #ff6f61;
+      --accent2: #6a5acd;
+      --accent3: #00bcd4;
+      --accent4: #ffb400;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      margin: 0;
+      background: var(--bg);
+      background-size: 400% 400%;
+      animation: gradientShift 15s ease infinite;
+      color: var(--text);
+      font-family: 'Poppins', sans-serif;
+      overflow: hidden;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .wrap {
+      min-height: 100%;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: min(700px, 100%);
+      display: grid;
+      gap: 20px;
+      background: var(--card);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      backdrop-filter: blur(10px);
+      padding: 30px;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      background: linear-gradient(90deg, var(--accent1), var(--accent2), var(--accent3), var(--accent4));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .display {
+      display: grid;
+      gap: 10px;
+      justify-items: center;
+      margin-top: 10px;
+    }
+
+    .time {
+      font-size: clamp(3rem, 8vw, 5rem);
+      font-weight: 800;
+      color: #222;
+    }
+
+    .status {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .bar {
+      width: 100%;
+      height: 12px;
+      background: #eee;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar > div {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent1), var(--accent2), var(--accent3));
+      transition: width 0.2s linear;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    .inputs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    label {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      text-align: center;
+      font-size: 1rem;
+    }
+
+    .btns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px;
+      font-weight: bold;
+      color: #fff;
+      background: linear-gradient(90deg, var(--accent1), var(--accent2));
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.2s ease;
+    }
+
+    button:hover { filter: brightness(1.1); }
+    button:active { transform: scale(0.97); }
+    button[disabled] { opacity: 0.5; cursor: not-allowed; }
+
+    .danger { background: linear-gradient(90deg, #f87171, #ef4444); }
+    .mutedBtn { background: linear-gradient(90deg, #93c5fd, #60a5fa); }
+
+    .tips { color: var(--muted); font-size: 0.9rem; }
+
+    /* Herz-Animation */
+    .heart {
+      position: fixed;
+      bottom: -10px;
+      font-size: 24px;
+      opacity: 0.9;
+      animation: floatUp 5s linear forwards;
+      z-index: 1;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(-110vh) scale(1.5); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="container">
+      <h1>Sprachentag 2025 Augsburger Volkshochschule</h1>
+
+      <div class="display">
+        <div class="time" id="time">00:00</div>
+        <div class="status" id="status">Bereit.</div>
+        <div class="bar" aria-hidden="true"><div id="barFill"></div></div>
+      </div>
+
+      <div class="controls">
+        <div class="inputs">
+          <div>
+            <label for="hours">Stunden</label>
+            <input id="hours" type="number" min="0" value="0" />
+          </div>
+          <div>
+            <label for="minutes">Minuten</label>
+            <input id="minutes" type="number" min="0" value="5" />
+          </div>
+          <div>
+            <label for="seconds">Sekunden</label>
+            <input id="seconds" type="number" min="0" value="0" />
+          </div>
+        </div>
+        <div class="btns">
+          <button id="startBtn">Start</button>
+          <button id="pauseBtn" class="mutedBtn" disabled>Pausieren</button>
+          <button id="resetBtn" class="danger" disabled>Zurücksetzen</button>
+        </div>
+        <p class="tips" id="eta"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const timeEl = document.getElementById('time');
+    const statusEl = document.getElementById('status');
+    const barFill = document.getElementById('barFill');
+    const etaEl = document.getElementById('eta');
+
+    const hIn = document.getElementById('hours');
+    const mIn = document.getElementById('minutes');
+    const sIn = document.getElementById('seconds');
+
+    const startBtn = document.getElementById('startBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    let totalMs = 0;
+    let remainingMs = 0;
+    let running = false;
+    let timerId = null;
+
+    const colors = ['#ff6f61', '#f38181', '#95e1d3', '#6a5acd', '#00bcd4', '#ffb400', '#4caf50', '#ff4081'];
+
+    const fmt = (ms) => {
+      ms = Math.max(0, Math.floor(ms / 1000));
+      const h = Math.floor(ms / 3600);
+      const m = Math.floor((ms % 3600) / 60);
+      const s = ms % 60;
+      const HH = h > 0 ? String(h).padStart(2, '0') + ':' : '';
+      return `${HH}${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    };
+
+    function beep(times = 2) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        let when = ctx.currentTime;
+        for (let i = 0; i < times; i++) {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = 'sine';
+          o.frequency.value = 800;
+          g.gain.setValueAtTime(0.001, when);
+          g.gain.exponentialRampToValueAtTime(0.2, when + 0.05);
+          g.gain.exponentialRampToValueAtTime(0.001, when + 0.3);
+          o.connect(g).connect(ctx.destination);
+          o.start(when);
+          o.stop(when + 0.31);
+          when += 0.4;
+        }
+      } catch(e){}
+    }
+
+    function createHearts(count = 30){
+      for(let i = 0; i < count; i++){
+        const heart = document.createElement('div');
+        heart.classList.add('heart');
+        heart.textContent = '💖';
+        heart.style.left = Math.random() * 100 + 'vw';
+        heart.style.fontSize = (16 + Math.random() * 24) + 'px';
+        heart.style.color = colors[Math.floor(Math.random() * colors.length)];
+        heart.style.animationDuration = (3 + Math.random() * 4) + 's';
+        document.body.appendChild(heart);
+        setTimeout(()=>heart.remove(), 5000);
+      }
+    }
+
+    function readInputsToMs() {
+      const h = Math.max(0, parseInt(hIn.value || '0'));
+      const m = Math.max(0, parseInt(mIn.value || '0'));
+      const s = Math.max(0, parseInt(sIn.value || '0'));
+      return ((h * 3600) + (m * 60) + s) * 1000;
+    }
+
+    function updateDisplay() {
+      timeEl.textContent = fmt(remainingMs);
+      const progress = totalMs > 0 ? (1 - (remainingMs / totalMs)) : 0;
+      barFill.style.width = (progress * 100) + '%';
+    }
+
+    function setButtons() {
+      startBtn.disabled = running || remainingMs <= 0;
+      pauseBtn.disabled = !running;
+      resetBtn.disabled = (!running && remainingMs === 0 && totalMs === 0);
+    }
+
+    function setStatus(text){ statusEl.textContent = text; }
+
+    function setEta(){
+      if(running && remainingMs > 0){
+        const eta = new Date(Date.now() + remainingMs);
+        const hh = String(eta.getHours()).padStart(2,'0');
+        const mm = String(eta.getMinutes()).padStart(2,'0');
+        etaEl.textContent = `Ende ca. ${hh}:${mm} Uhr`;
+      } else etaEl.textContent = '';
+    }
+
+    function tick(){
+      remainingMs = Math.max(0, remainingMs - 100);
+      updateDisplay();
+      setEta();
+      if(remainingMs === 0){
+        stopTimer(false);
+        setStatus('Fertig!');
+        beep(3);
+        createHearts(50);
+      }
+    }
+
+    function startTimer(){
+      if(running) return;
+      if(totalMs === 0 || remainingMs === 0){
+        totalMs = readInputsToMs();
+        remainingMs = totalMs;
+      }
+      if(remainingMs <= 0){ setStatus('Bitte Zeit eingeben!'); return; }
+      running = true;
+      setStatus('Läuft …');
+      setButtons();
+      setEta();
+      timerId = setInterval(tick, 100);
+    }
+
+    function pauseTimer(){
+      if(!running) return;
+      running = false;
+      clearInterval(timerId);
+      setStatus('Pausiert');
+      setButtons();
+    }
+
+    function stopTimer(resetAll = true){
+      running = false;
+      clearInterval(timerId);
+      timerId = null;
+      if(resetAll){ totalMs = 0; remainingMs = 0; updateDisplay(); }
+      setButtons();
+    }
+
+    function resetTimer(){
+      stopTimer(false);
+      remainingMs = totalMs = readInputsToMs();
+      updateDisplay();
+      setStatus('Zurückgesetzt');
+      setButtons();
+    }
+
+    startBtn.addEventListener('click', startTimer);
+    pauseBtn.addEventListener('click', pauseTimer);
+    resetBtn.addEventListener('click', resetTimer);
+
+    [hIn,mIn,sIn].forEach(el=>el.addEventListener('input',()=>{
+      if(!running){ totalMs = readInputsToMs(); remainingMs = totalMs; updateDisplay(); setStatus('Bereit.'); setButtons(); }
+    }));
+
+    updateDisplay();
+  </script>
+</body>
+</html>
